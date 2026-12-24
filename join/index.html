@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>조비노 초대</title>
+<meta property="og:title" content="조비노에 초대받았어요">
+<meta property="og:description" content="눌러서 같이 마신 와인을 함께 남겨요">
+<meta property="og:image" content="https://hoseplabs.github.io/jovino/join/card.png">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#ffffff">
+<style>
+:root { color-scheme: light; --ink: #171718; --sub: #6b6b73; --point: #ff5c21; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; color: var(--ink); font: 16px/1.6 -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; word-break: keep-all; -webkit-text-size-adjust: 100%; }
+main { min-height: 100svh; max-width: 440px; margin: 0 auto; padding: 28px 24px calc(28px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; }
+.name { font-weight: 800; font-size: 22px; letter-spacing: -.04em; }
+.name b { color: var(--point); }
+.bottles { flex: 1 1 180px; min-height: 180px; max-height: 320px; margin: 28px auto 24px; width: 100%; object-fit: contain; }
+h1 { font-size: 30px; line-height: 1.28; letter-spacing: -.035em; margin: 0; }
+.what { color: var(--sub); margin: 10px 0 26px; }
+.open { display: block; width: 100%; border: 0; border-radius: 18px; padding: 17px; font: inherit; font-size: 17px; font-weight: 700; text-align: center; text-decoration: none; color: #fff; background: linear-gradient(180deg, #ff7443, #ff5c21 55%, #f4500f); box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 8px 20px rgba(255,92,33,.24); }
+.open:active { filter: brightness(.95); }
+.get { margin: 24px 0 0; padding-top: 20px; border-top: 1px solid #e6e6ea; }
+.get p { margin: 0; color: var(--sub); font-size: 15px; }
+.stores { display: flex; gap: 22px; margin: 8px 0 0; }
+.stores a, .code button { color: var(--ink); font: inherit; font-weight: 600; background: none; border: 0; padding: 8px 0; text-decoration: underline; text-decoration-color: var(--point); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.code { display: flex; align-items: baseline; justify-content: space-between; margin-top: 14px; color: var(--sub); font-size: 15px; }
+.code span { font-variant-numeric: tabular-nums; letter-spacing: .04em; color: var(--ink); }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+<div class="name">조비노<b>.</b></div>
+<img class="bottles" src="bottles.webp" alt="">
+<h1 id="title">초대받았어요</h1>
+<p class="what" id="what">조비노에서 같이 마신 와인을 함께 남겨요.</p>
+<a class="open" id="open" href="#">조비노에서 열기</a>
+<div class="get" id="more">
+<p id="get">조비노가 아직 없다면 먼저 설치하고, 이 링크를 다시 눌러 주세요.</p>
+<div class="stores"><a id="ios" href="https://apps.apple.com/kr/app/id6851429306">App Store</a><a id="android" href="https://play.google.com/store/apps/details?id=com.jovinolab.jovino">Google Play</a></div>
+<div class="code" id="codeline"><div>초대 코드 <span id="code"></span></div><button id="copy" type="button">복사</button></div>
+</div>
+</main>
+<script>
+// Turn each on the day the app is out there.
+var OUT = { ios: false, android: false };
+var el = function (id) { return document.getElementById(id); };
+var ua = navigator.userAgent, android = /Android/i.test(ua), ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+function show() {
+  var code = location.hash.slice(1).replace(/%20|[\s-]/g, '').toUpperCase();
+  var meet = /^[0-9A-F]{12}$/.test(code), group = /^[0-9A-F]{8}$/.test(code), good = meet || group;
+  el('title').textContent = meet ? '모임에 초대받았어요' : group ? '그룹에 초대받았어요' : '초대 링크가 잘렸어요';
+  el('what').textContent = good ? '조비노에서 같이 마신 와인을 함께 남겨요.' : '보낸 사람에게 링크를 다시 받아 주세요.';
+  el('open').hidden = !good || !(android || ios);
+  el('more').hidden = !good;
+  el('code').textContent = code.replace(/(.{4})(?=.)/g, '$1 ');
+  el('open').href = android ? 'intent://join?c=' + code + '#Intent;scheme=com.jovinolab.jovino;package=com.jovinolab.jovino;end' : 'com.jovinolab.jovino://join?c=' + code;
+  el('copy').onclick = function () {
+    navigator.clipboard.writeText(code).then(function () { el('copy').textContent = '복사했어요'; });
+  };
+}
+el('ios').hidden = !OUT.ios || android;
+el('android').hidden = !OUT.android || ios;
+if (!(android ? OUT.android : ios ? OUT.ios : OUT.ios || OUT.android)) el('get').textContent = '조비노는 곧 스토어에 나와요. 앱이 있다면 아래 코드를 넣어도 들어갈 수 있어요.';
+else if (!android && !ios) el('get').textContent = '폰에서 이 링크를 열면 바로 들어갈 수 있어요.';
+addEventListener('hashchange', show);
+show();
+</script>
+</body>
+</html>
